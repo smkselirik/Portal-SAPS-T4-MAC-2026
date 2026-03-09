@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Markah Peperiksaan 2026 - SMK Selirik</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(-10px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        /* Scrollbar kustom untuk jadual */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <header class="bg-gradient-to-r from-blue-900 to-indigo-800 text-white shadow-lg py-6">
+        <div class="container mx-auto px-6 text-center fade-in">
+            <h1 class="text-3xl md:text-4xl font-extrabold uppercase tracking-wider drop-shadow-md">SMK Selirik</h1>
+            <h2 class="text-xl md:text-2xl mt-2 text-blue-100 font-medium">
+                Portal Kemasukan Markah Peperiksaan Pertengahan 1 (Mac) - <span class="text-yellow-400 font-bold">Tahun 2026</span>
+            </h2>
+            <p class="text-md mt-2 text-indigo-200 bg-indigo-900/50 inline-block px-4 py-1 rounded-full">Tingkatan 4</p>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto px-4 py-10 max-w-6xl">
+        
+        <div id="login-section" class="max-w-md mx-auto bg-white rounded-2xl shadow-xl overflow-hidden p-8 fade-in border-t-4 border-indigo-600">
+            <div class="text-center mb-6">
+                <div class="bg-indigo-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"></path></svg>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800">Log Masuk Sistem</h3>
+                <p class="text-sm text-gray-500 mt-1">Sila masukkan No. Kad Pengenalan anda</p>
+            </div>
+            
+            <div class="mb-6">
+                <label class="block text-gray-700 text-sm font-semibold mb-2" for="ic_number">
+                    Nombor Kad Pengenalan (Tanpa '-')
+                </label>
+                <input class="shadow-sm appearance-none border border-gray-300 rounded-lg w-full py-3 px-4 text-gray-800 leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all bg-gray-50" id="ic_number" type="text" placeholder="Contoh: 850805135684" autocomplete="off">
+            </div>
+            <button onclick="login()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg focus:outline-none focus:shadow-outline transition duration-300 ease-in-out transform hover:-translate-y-1 shadow-md">
+                Log Masuk
+            </button>
+            <div id="login-error" class="hidden mt-4 bg-red-50 border-l-4 border-red-500 p-3 rounded text-red-700 text-sm flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                Akses Ditolak! No. Kad Pengenalan tidak wujud.
+            </div>
+        </div>
+
+        <div id="portal-section" class="hidden fade-in bg-white rounded-2xl shadow-lg p-6 md:p-8 mb-8 border-t-4 border-emerald-500">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-gray-100 pb-5 mb-6 gap-4">
+                <div>
+                    <h3 class="text-2xl font-bold text-gray-800">Selamat Datang, <span id="guru-nama" class="text-indigo-700"></span></h3>
+                    <p class="text-gray-500 text-sm mt-1">Sila pilih subjek untuk memaparkan senarai pelajar.</p>
+                </div>
+                <button onclick="logout()" class="text-red-500 hover:text-white hover:bg-red-500 font-semibold border-2 border-red-500 px-5 py-2 rounded-lg transition-all duration-200">
+                    Log Keluar
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 bg-gray-50 p-4 rounded-xl border border-gray-100">
+                <div class="md:col-span-3">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Pilih Subjek & Kelas</label>
+                    <select id="subjek-pilihan" class="shadow-sm border border-gray-300 rounded-lg w-full py-3 px-4 text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer appearance-none">
+                        </select>
+                </div>
+                <div class="flex items-end">
+                    <button onclick="loadStudents()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 shadow-md flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Muat Data
+                    </button>
+                </div>
+            </div>
+
+            <div id="loading-indicator" class="hidden py-10 text-center flex flex-col items-center justify-center">
+                <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600 mb-3"></div>
+                <p class="text-indigo-600 font-medium">Sedang mengambil data senarai pelajar dari pangkalan...</p>
+            </div>
+            
+            <div id="senarai-pelajar-container" class="hidden mt-4">
+                <div class="overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
+                    <table class="min-w-full bg-white">
+                        <thead class="bg-gray-800 text-white uppercase text-xs tracking-wider">
+                            <tr>
+                                <th class="py-4 px-6 text-center border-b font-semibold w-16">Bil</th>
+                                <th class="py-4 px-6 text-left border-b font-semibold">Nama Pelajar</th>
+                                <th class="py-4 px-6 text-center border-b font-semibold w-32">Markah (%)</th>
+                                <th class="py-4 px-6 text-center border-b font-semibold w-24">Gred</th>
+                            </tr>
+                        </thead>
+                        <tbody id="senarai-pelajar-body" class="text-gray-700 text-sm font-medium divide-y divide-gray-100">
+                            </tbody>
+                    </table>
+                </div>
+                
+                <div class="mt-6 flex justify-end">
+                    <button onclick="simpanMarkah()" class="bg-indigo-600 hover:bg-indigo-800 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition duration-300 transform hover:scale-105 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                        Simpan Semua Markah
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="dashboard-section" class="hidden fade-in bg-white rounded-2xl shadow-lg p-6 md:p-8 border-t-4 border-amber-500">
+            <div class="flex items-center gap-3 mb-2 border-b border-gray-100 pb-4">
+                <div class="bg-amber-100 p-2 rounded-lg">
+                    <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800">Dashboard Semakan Markah</h3>
+            </div>
+            <p class="text-sm text-gray-500 mb-6">Berikut adalah rekod markah terkini yang telah anda kemas kini ke dalam pangkalan data.</p>
+            
+            <div class="overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
+                <table class="min-w-full bg-white">
+                    <thead class="bg-amber-50 text-amber-900 uppercase text-xs font-bold tracking-wider">
+                        <tr>
+                            <th class="py-3 px-6 text-left border-b border-amber-100">Subjek & Kelas</th>
+                            <th class="py-3 px-6 text-left border-b border-amber-100">Nama Pelajar</th>
+                            <th class="py-3 px-6 text-center border-b border-amber-100">Markah</th>
+                            <th class="py-3 px-6 text-center border-b border-amber-100">Gred</th>
+                            <th class="py-3 px-6 text-right border-b border-amber-100">Masa Kemas Kini</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashboard-body" class="text-gray-700 text-sm divide-y divide-gray-100">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-gray-900 text-gray-400 py-6 mt-auto border-t border-gray-800">
+        <div class="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-sm font-medium tracking-wide">
+            <p>&copy; Hakcipta NDJE@Selirik, Kapit 2026</p>
+            <p class="mt-2 md:mt-0 text-gray-500 text-xs">Semua Hak Cipta Terpelihara. Sistem Pengurusan Pentaksiran.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Data Guru & Subjek yang Diajar
+        const guruDB = [
+            { id: "850805135684", name: "NATALIE DAMIE ANAK JACOB ENGGAH", subjects: ["BAHASA INGGERIS 4ST1", "BAHASA INGGERIS 4A2", "BAHASA INGGERIS 4A4"] },
+            { id: "800530125085", name: "ARNOLD JUNIOR AUGUSTINE", subjects: ["BAHASA INGGERIS 4SN"] },
+            { id: "860129525618", name: "RUNA ANAK SANGGONG", subjects: ["BAHASA INGGERIS 4KAG", "BAHASA INGGERIS 4ST2"] },
+            { id: "981014135899", name: "GEORGE CHONG", subjects: ["BAHASA INGGERIS 4A3", "BAHASA INGGERIS 4ST3"] },
+            { id: "980627135299", name: "DARREN GILBERT ANAK KOH", subjects: ["BAHASA INGGERIS 4A1"] },
+            { id: "860805526983", name: "GRAY ANAK JOWIM@JOWIN", subjects: ["SEJARAH 4ST2", "SEJARAH 4A3", "SEJARAH 4A4"] },
+            { id: "911129136097", name: "AQKMAL HAZIM BIN MUD", subjects: ["SEJARAH 4ST3", "SEJARAH 4A2"] },
+            { id: "871226525496", name: "KAREN MAWAS ANAK ARAH", subjects: ["SEJARAH 4ST1", "SEJARAH 4KAG", "SEJARAH 4A1"] },
+            { id: "900620137707", name: "YONG KASI SIONG", subjects: ["SEJARAH 4SN"] },
+            { id: "800718135867", name: "KONG CHUNG SHING", subjects: ["SAINS 4ST3", "SAINS 4A4"] },
+            { id: "861122135080", name: "ALEXANRA ANAK ANDREW KANA", subjects: ["MATEMATIK TAMBAHAN 4SN"] },
+            { id: "920312135206", name: "ANDREA AK RIWIK", subjects: ["SAINS KOMPUTER 4SN"] },
+            { id: "961130135644", name: "ATHIASIA ANAK ENJANG", subjects: ["BAHASA MELAYU 4A1", "BAHASA MELAYU 4A2"] }
+        ];
+
+        // PAUTAN GOOGLE SHEETS TERBAHARU
+        const csvURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRMEdZ2ZDvoyRp79Ry0lQunMLlrNHwNL_Xk8k75TgYvNDk3t3xQ_RBuLtfUDjFxzMwWytjMF-TndMSh/pub?gid=0&single=true&output=csv";
+        
+        let currentGuru = null;
+
+        // Bolehkan 'Enter' untuk Log Masuk
+        document.getElementById("ic_number").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                login();
+            }
+        });
+
+        function login() {
+            const inputId = document.getElementById('ic_number').value.trim();
+            const errorMsg = document.getElementById('login-error');
+            
+            if(!inputId) {
+                errorMsg.innerHTML = "Sila masukkan No. Kad Pengenalan.";
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            const guru = guruDB.find(g => g.id === inputId);
+            if (guru) {
+                currentGuru = guru;
+                errorMsg.classList.add('hidden');
+                document.getElementById('login-section').classList.add('hidden');
+                
+                // Set Paparan
+                document.getElementById('portal-section').classList.remove('hidden');
+                document.getElementById('dashboard-section').classList.remove('hidden');
+                document.getElementById('guru-nama').innerText = guru.name;
+
+                // Setup Dropdown
+                const sel = document.getElementById('subjek-pilihan');
+                sel.innerHTML = '<option value="">-- Sila Pilih Subjek yang Diajar --</option>';
+                guru.subjects.forEach(sub => {
+                    sel.innerHTML += `<option value="${sub}">${sub}</option>`;
+                });
+                
+                kemaskiniDashboard();
+            } else {
+                errorMsg.innerHTML = `<svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg> Akses Ditolak! Sila semak semula No. IC.`;
+                errorMsg.classList.remove('hidden');
+            }
+        }
+
+        function logout() {
+            if(!confirm("Anda pasti mahu log keluar dari sistem?")) return;
+            currentGuru = null;
+            document.getElementById('ic_number').value = '';
+            document.getElementById('login-section').classList.remove('hidden');
+            document.getElementById('portal-section').classList.add('hidden');
+            document.getElementById('dashboard-section').classList.add('hidden');
+            document.getElementById('senarai-pelajar-container').classList.add('hidden');
+            document.getElementById('subjek-pilihan').value = '';
+        }
+
+        function loadStudents() {
+            const subjekPilihan = document.getElementById('subjek-pilihan').value;
+            if (!subjekPilihan) {
+                alert("Sila pilih subjek dan kelas terlebih dahulu dari senarai.");
+                return;
+            }
+
+            document.getElementById('loading-indicator').classList.remove('hidden');
+            document.getElementById('senarai-pelajar-container').classList.add('hidden');
+
+            // Proses tarik data CSV Google Sheets
+            Papa.parse(csvURL, {
+                download: true,
+                header: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    document.getElementById('loading-indicator').classList.add('hidden');
+                    
+                    let dataDitemui = results.data; 
+                    
+                    // Semakan jika data CSV kosong/struktur berlainan, jana Simulasi Data Pelajar
+                    if(dataDitemui.length === 0 || (!dataDitemui[0].Nama && !dataDitemui[0].NAMA)) {
+                        dataDitemui = janaPelajarSimulasi(subjekPilihan);
+                    }
+
+                    paparJadualPelajar(dataDitemui, subjekPilihan);
+                },
+                error: function(err) {
+                    document.getElementById('loading-indicator').classList.add('hidden');
+                    console.error(err);
+                    alert("Ralat menyambung ke pangkalan data Google Sheets. Memaparkan senarai simulasi sandaran.");
+                    let dataDitemui = janaPelajarSimulasi(subjekPilihan);
+                    paparJadualPelajar(dataDitemui, subjekPilihan);
+                }
+            });
+        }
+
+        function paparJadualPelajar(data, subjek) {
+            const tbody = document.getElementById('senarai-pelajar-body');
+            tbody.innerHTML = '';
+            
+            // Dapatkan memori (storage) sedia ada
+            const savedData = JSON.parse(localStorage.getItem('markahPeperiksaan2026') || "{}");
+            
+            data.forEach((pelajar, index) => {
+                // Cuba kenalpasti ruangan Nama. Jika tiada, letak 'Pelajar N'
+                const nama = pelajar.Nama || pelajar.NAMA || pelajar['NAMA PELAJAR'] || pelajar[Object.keys(pelajar)[0]] || `Pelajar ${index+1}`;
+                const key = `${subjek}_${nama}`;
+                const markahTerdahulu = savedData[key]?.markah !== undefined ? savedData[key].markah : '';
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-indigo-50/50 transition duration-150";
+                tr.innerHTML = `
+                    <td class="py-3 px-6 text-center whitespace-nowrap text-gray-400 font-medium">${index + 1}</td>
+                    <td class="py-3 px-6 text-left font-semibold text-gray-800 pelajar-nama" data-nama="${nama}">${nama}</td>
+                    <td class="py-3 px-6 text-center">
+                        <input type="number" min="0" max="100" 
+                            class="input-markah border-2 border-gray-200 rounded-md px-3 py-2 w-24 text-center font-bold text-gray-700 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all shadow-sm" 
+                            value="${markahTerdahulu}" 
+                            oninput="kiraGred(this)" 
+                            placeholder="-">
+                    </td>
+                    <td class="py-3 px-6 text-center font-bold text-gray-400 gred-paparan text-lg">-</td>
+                `;
+                tbody.appendChild(tr);
+                
+                // Set gred automatik jika sudah ada markah masuk dari mula
+                if(markahTerdahulu !== '') {
+                    const inputElem = tr.querySelector('.input-markah');
+                    kiraGred(inputElem);
+                }
+            });
+
+            document.getElementById('senarai-pelajar-container').classList.remove('hidden');
+            document.getElementById('senarai-pelajar-container').classList.add('fade-in');
+        }
+
+        function kiraGred(inputElem) {
+            const markah = parseInt(inputElem.value);
+            const tdGred = inputElem.parentElement.nextElementSibling;
+            let gred = "-";
+
+            if (isNaN(markah) || markah < 0 || markah > 100) {
+                gred = "-";
+                tdGred.className = "py-3 px-6 text-center font-bold text-gray-400 gred-paparan text-lg";
+            } else {
+                if (markah >= 80) gred = "A";
+                else if (markah >= 70) gred = "B";
+                else if (markah >= 60) gred = "C";
+                else if (markah >= 50) gred = "D";
+                else if (markah >= 40) gred = "E";
+                else gred = "G";
+
+                // Indikator Warna
+                let warna = "text-indigo-600";
+                if(gred === 'A') warna = "text-emerald-600";
+                if(gred === 'G') warna = "text-red-600";
+                
+                tdGred.className = `py-3 px-6 text-center font-extrabold ${warna} gred-paparan text-lg`;
+            }
+            tdGred.innerText = gred;
+        }
+
+        function simpanMarkah() {
+            const subjekPilihan = document.getElementById('subjek-pilihan').value;
+            const rows = document.querySelectorAll('#senarai-pelajar-body tr');
+            
+            let markahDB = JSON.parse(localStorage.getItem('markahPeperiksaan2026') || "{}");
+            let count = 0;
+            const masaKini = new Date().toLocaleString('ms-MY', { 
+                day: '2-digit', month: 'short', year: 'numeric', 
+                hour: '2-digit', minute:'2-digit' 
+            });
+
+            rows.forEach(row => {
+                const nama = row.querySelector('.pelajar-nama').getAttribute('data-nama');
+                const markah = row.querySelector('.input-markah').value;
+                const gred = row.querySelector('.gred-paparan').innerText;
+
+                if(markah !== '') {
+                    const key = `${subjekPilihan}_${nama}`;
+                    markahDB[key] = {
+                        subjek: subjekPilihan,
+                        nama: nama,
+                        markah: markah,
+                        gred: gred,
+                        guru: currentGuru.name,
+                        timestamp: masaKini
+                    };
+                    count++;
+                }
+            });
+
+            if(count === 0) {
+                alert("Sila isi sekurang-kurangnya satu (1) markah sebelum menyimpan.");
+                return;
+            }
+
+            localStorage.setItem('markahPeperiksaan2026', JSON.stringify(markahDB));
+            alert(`Berjaya! ${count} rekod markah pelajar telah disimpan.`);
+            kemaskiniDashboard();
+            
+            // Auto scroll ke dashboard
+            setTimeout(() => {
+                document.getElementById('dashboard-section').scrollIntoView({ behavior: 'smooth' });
+            }, 300);
+        }
+
+        function kemaskiniDashboard() {
+            const tbody = document.getElementById('dashboard-body');
+            tbody.innerHTML = '';
+            
+            const markahDB = JSON.parse(localStorage.getItem('markahPeperiksaan2026') || "{}");
+            let hasData = false;
+
+            // Kumpul rekod subjek guru ini sahaja
+            let rekodGuru = [];
+            for (const key in markahDB) {
+                if(currentGuru.subjects.includes(markahDB[key].subjek)) {
+                    rekodGuru.push(markahDB[key]);
+                }
+            }
+
+            // Susun terbalik (yang baru disimpan di atas)
+            rekodGuru.reverse();
+
+            rekodGuru.forEach(rekod => {
+                hasData = true;
+                
+                let bgGred = "bg-indigo-100 text-indigo-800";
+                if(rekod.gred === 'A') bgGred = "bg-emerald-100 text-emerald-800";
+                if(rekod.gred === 'G') bgGred = "bg-red-100 text-red-800";
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-amber-50/30 transition-colors">
+                        <td class="py-4 px-6 text-left font-semibold text-gray-700">${rekod.subjek}</td>
+                        <td class="py-4 px-6 text-left font-medium text-gray-900">${rekod.nama}</td>
+                        <td class="py-4 px-6 text-center text-lg font-extrabold text-gray-700">${rekod.markah}</td>
+                        <td class="py-4 px-6 text-center">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${bgGred}">${rekod.gred}</span>
+                        </td>
+                        <td class="py-4 px-6 text-right text-xs text-gray-500 font-medium">${rekod.timestamp}</td>
+                    </tr>
+                `;
+            });
+
+            if(!hasData) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-gray-400 font-medium bg-gray-50/50 italic">Tiada markah direkodkan lagi. Markah yang dimasukkan akan terpapar di sini.</td></tr>`;
+            }
+        }
+
+        // Data Mockup Sandaran Jika Google Sheets Kosong/Tidak Dapat Diakses
+        function janaPelajarSimulasi(subjek) {
+            return [
+                { Nama: "AWANGKU IRFAN BIN AWANGKU ISMAIL" },
+                { Nama: "CINDY ALYSSIA ANAK CHUNDI" },
+                { Nama: "DAYANGKU SITI HAJAR BINTI AWANGKU MATALI" },
+                { Nama: "EVAN JOSHUA ANAK MATHEW" },
+                { Nama: "FATIMAH ZAHRA BINTI MOHAMMAD" },
+                { Nama: "GABRIEL JUNIOR ANAK JERRY" },
+                { Nama: "HANI SOPHIA BINTI ABDULLAH" }
+            ];
+        }
+    </script>
+</body>
+</html>
